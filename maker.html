@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3年 漢字のたしかめ（50問テスト）</title>
+    <!-- 手書き風フォント（Klee One）と明朝体 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Noto+Serif+JP:wght@400;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #333;
+            --accent-color: #2c3e50;
+            --paper-bg: #fff;
+            --line-color: #aaa;
+        }
+
+        body {
+            font-family: 'Klee One', 'Noto Serif JP', serif;
+            /* 教科書体に近い雰囲気 */
+            background-color: #e0e0e0;
+            margin: 0;
+            padding: 20px;
+            color: var(--primary-color);
+        }
+
+        /* 画面上の操作パネル */
+        .controls {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            text-align: center;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            font-family: sans-serif;
+        }
+
+        button {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 16px;
+            margin: 5px;
+            cursor: pointer;
+            border-radius: 5px;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
+
+        button.print-btn {
+            background-color: #008CBA;
+        }
+
+        button.print-btn:hover {
+            background-color: #007bb5;
+        }
+
+        .print-note {
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 8px;
+            line-height: 1.4;
+        }
+
+        /* A3用紙レイアウト (横) */
+        .sheet {
+            background: var(--paper-bg);
+            width: 420mm;
+            /* A3 width */
+            height: 297mm;
+            /* A3 height */
+            margin: 0 auto 20px auto;
+            padding: 15mm 15mm;
+            /* 余白 */
+            box-sizing: border-box;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ヘッダー周り */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            border-bottom: 2px solid #000;
+            padding-bottom: 5px;
+            margin-bottom: 10px;
+            height: 50px;
+        }
+
+        h1 {
+            font-size: 24pt;
+            margin: 0;
+            letter-spacing: 2px;
+            font-weight: 700;
+        }
+
+        .header-meta {
+            display: flex;
+            gap: 20px;
+            font-size: 14pt;
+        }
+
+        .name-field {
+            border-bottom: 1px solid #000;
+            width: 200px;
+            display: inline-block;
+        }
+
+        .score-box {
+            border: 2px solid #e74c3c;
+            color: #e74c3c;
+            width: 80px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            border-radius: 4px;
+            transform: rotate(-2deg);
+            /* ハンコ風 */
+        }
+
+        /* 4列レイアウト */
+        .columns-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 20px;
+            /* 列の間隔 */
+            height: 100%;
+            /* 縦線を入れる */
+            background-image: linear-gradient(to right, transparent 24%, #ddd 25%, transparent 26%, transparent 49%, #ddd 50%, transparent 51%, transparent 74%, #ddd 75%, transparent 76%);
+        }
+
+        .column {
+            display: flex;
+            flex-direction: column;
+            gap: 0px;
+            /* 問題間の隙間は個別に調整 */
+        }
+
+        /* 問題ブロック */
+        .section-header {
+            background-color: #eee;
+            padding: 4px 8px;
+            font-weight: bold;
+            border-radius: 4px;
+            margin-bottom: 8px;
+            margin-top: 5px;
+            font-size: 11pt;
+            border-left: 5px solid #555;
+        }
+
+        .question-row {
+            display: flex;
+            align-items: flex-end;
+            /* 下揃え */
+            margin-bottom: 8px;
+            /* 少し詰めて全体を収める */
+            min-height: 58px;
+            /* 読み問題にも十分な高さを確保 */
+            position: relative;
+            padding-bottom: 3px;
+            border-bottom: 1px dotted #ccc;
+            /* 薄いガイド線 */
+        }
+
+        .q-num {
+            width: 24px;
+            height: 24px;
+            border: 1px solid #555;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10pt;
+            margin-right: 5px;
+            flex-shrink: 0;
+            background: #fff;
+            margin-bottom: 5px;
+            /* 番号の位置調整 */
+        }
+
+        .q-num.reading {
+            background-color: #f0f0f0;
+            /* 読み問題は少し色を変える */
+            border: 1px solid #333;
+        }
+
+        .q-text {
+            font-size: 13pt;
+            line-height: 1.4;
+            flex-grow: 1;
+            padding-bottom: 5px;
+            /* テキストの下に少し余白 */
+        }
+
+        /* ターゲット文字の強調 */
+        .target {
+            font-weight: bold;
+            font-size: 15pt;
+        }
+
+        /* 解答欄ボックス（書き取り用） */
+        .ans-box-container {
+            display: flex;
+            margin-left: 5px;
+        }
+
+        .ans-box {
+            width: 60px;
+            /* 1.2倍 */
+            height: 60px;
+            /* 1.2倍 */
+            border: 1px solid #333;
+            margin-left: 3px;
+            /* 箱同士の間隔 */
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        /* 十字リーダー（点線） */
+        .ans-box::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            border-top: 1px dashed #ccc;
+        }
+
+        .ans-box::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            border-left: 1px dashed #ccc;
+        }
+
+        /* 読み問題用の括弧 */
+        .read-box {
+            display: inline-block;
+            min-width: 80px;
+            border-bottom: 1px solid #333;
+            margin-left: 5px;
+            text-align: center;
+        }
+
+        /* 送り仮名用の解答欄（漢字箱＋送り仮名スペース） */
+        .oku-wrapper {
+            display: flex;
+            align-items: flex-end;
+            /* 下揃え */
+            margin-left: 5px;
+        }
+
+        /* 漢字部分の箱 */
+        .oku-kanji {
+            width: 60px;
+            /* 1.2倍 */
+            height: 60px;
+            /* 1.2倍 */
+            border: 1px solid #333;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        /* 十字リーダー */
+        .oku-kanji::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            border-top: 1px dashed #ccc;
+        }
+
+        .oku-kanji::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            border-left: 1px dashed #ccc;
+        }
+
+        /* 送り仮名部分（下線） */
+        .oku-kana {
+            min-width: 45px;
+            height: 35px;
+            /* 文字を書くエリアの高さ */
+            border-bottom: 1px solid #333;
+            margin-left: 5px;
+            text-align: left;
+            padding-left: 5px;
+            font-size: 16pt;
+            /* 解答表示用 */
+            line-height: 1.8;
+            margin-bottom: 5px;
+            /* 下線位置調整 */
+        }
+
+
+        /* 解答シート用スタイル */
+        .answer-sheet .ans-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26pt;
+            /* ボックスに合わせて調整 */
+            color: #d32f2f;
+            font-family: 'Klee One', serif;
+            /* 手書き風 */
+            border: 1px solid #ddd;
+        }
+
+        .answer-sheet .oku-kanji {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26pt;
+            /* ボックスに合わせて調整 */
+            color: #d32f2f;
+            font-family: 'Klee One', serif;
+            border: 1px solid #ddd;
+        }
+
+        .answer-sheet .oku-kana {
+            color: #d32f2f;
+            font-family: 'Klee One', serif;
+            font-weight: bold;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .answer-sheet .read-box {
+            color: #d32f2f;
+            border: none;
+            font-weight: bold;
+        }
+
+        .answer-sheet .question-row {
+            border-bottom: none;
+            margin-bottom: 5px;
+            min-height: auto;
+            /* 解答用紙は詰めてもOK */
+        }
+
+        .answer-sheet .ans-label {
+            font-size: 10pt;
+            color: #888;
+            margin-right: 5px;
+        }
+
+        /* 印刷設定 */
+        @media print {
+            @page {
+                size: A3 landscape;
+                margin: 0;
+            }
+
+            body {
+                background: none;
+                padding: 0;
+                -webkit-print-color-adjust: exact;
+            }
+
+            .controls {
+                display: none;
+            }
+
+            .sheet {
+                box-shadow: none;
+                margin: 0;
+                page-break-after: always;
+                width: 100%;
+                height: 100vh;
+            }
+
+            .sheet:last-child {
+                page-break-after: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="controls">
+        <h2>🏫 3年生 漢字50問テスト作成ツール</h2>
+        <p>写真のプリントのようなレイアウトで印刷できます。<br>A3横サイズ推奨です。</p>
+        <button onclick="shuffleAndRender()">🔄 問題を入れ替える</button>
+        <!-- フォーカスを当ててからプリントすることで、iframe内での動作を安定させる -->
+        <button class="print-btn" onclick="window.focus(); window.print();">🖨️ 印刷する（PDF保存）</button>
+        <div class="print-note">
+            ※ボタンが反応しない場合は、キーボードの <b>[Ctrl] + [P]</b> <br>（Macは [Command] + [P]）を押してください。
+        </div>
+    </div>
+
+    <!-- 問題用紙 -->
+    <div class="sheet" id="questionSheet">
+        <header>
+            <div class="header-meta">
+                <div style="font-size:10pt; display:flex; flex-direction:column; justify-content:flex-end;">
+                    <span>3年 光村図書</span>
+                    <span>範囲：1学期〜2学期前半</span>
+                </div>
+                <h1>漢字のたしかめ</h1>
+            </div>
+            <div class="header-meta">
+                <div>3年 ＿ 組</div>
+                <div>名前 <span class="name-field"></span></div>
+                <div class="score-box">点</div>
+            </div>
+        </header>
+
+        <div class="columns-container">
+            <div class="column" id="col1"></div>
+            <div class="column" id="col2"></div>
+            <div class="column" id="col3"></div>
+            <div class="column" id="col4"></div>
+        </div>
+    </div>
+
+    <!-- 解答用紙 -->
+    <div class="sheet answer-sheet" id="answerSheet">
+        <header>
+            <h1>【解答】 漢字のたしかめ</h1>
+            <div class="header-meta">
+                <div style="color:#d32f2f; font-weight:bold;">赤ペンで丸つけをしましょう</div>
+            </div>
+        </header>
+
+        <div class="columns-container">
+            <div class="column" id="ansCol1"></div>
+            <div class="column" id="ansCol2"></div>
+            <div class="column" id="ansCol3"></div>
+            <div class="column" id="ansCol4"></div>
+        </div>
+    </div>
+
+    <script>
+        // データベース：写真から抽出した全漢字データ
+        // type: 'read' (読み), 'write' (書き), 'oku' (送り仮名)
+        const rawData = [
+            // Unit 1
+            { q: "楽しい<span class='target'>感想</span>を書く。", a: "かんそう", k: "感想", type: "read" },
+            { q: "<span class='target'>兄</span>さんと遊ぶ。", a: "にい", k: "兄", type: "read" },
+            { q: "旅の<span class='target'>写真</span>をとる。", a: "しゃしん", k: "写真", type: "write" },
+            { q: "<span class='target'>列車</span>に乗る。", a: "れっしゃ", k: "列車", type: "write" },
+            { q: "けがをして<span class='target'>血</span>が出る。", a: "ち", k: "血", type: "write" },
+            { q: "外が<span class='target'>暗</span>い。", a: "くら", k: "暗", type: "oku", stem: "い" },
+            { q: "川に<span class='target'>橋</span>をかける。", a: "はし", k: "橋", type: "write" },
+            { q: "<span class='target'>暑</span>い夏。", a: "あつ", k: "暑", type: "oku", stem: "い" },
+            { q: "<span class='target'>寒</span>い日。", a: "さむ", k: "寒", type: "oku", stem: "い" },
+            { q: "<span class='target'>軽</span>い荷物。", a: "かる", k: "軽", type: "oku", stem: "い" },
+            { q: "<span class='target'>真</span>実を話す。", a: "しん", k: "真", type: "write" },
+            { q: "漢字を<span class='target'>暗記</span>する。", a: "あんき", k: "暗記", type: "write" },
+            { q: "<span class='target'>鉄橋</span>をわたる。", a: "てっきょう", k: "鉄橋", type: "read" },
+
+            // Unit 2
+            { q: "<span class='target'>命</span>を大切にする。", a: "いのち", k: "命", type: "write" },
+            { q: "安全<span class='target'>第一</span>。", a: "だいいち", k: "第一", type: "write" },
+            { q: "理由を<span class='target'>明</span>らかにする。", a: "あき", k: "明", type: "oku", stem: "らか" },
+            { q: "<span class='target'>明日</span>の天気。", a: "あした", k: "明日", type: "read" },
+            { q: "本を<span class='target'>返</span>す。", a: "かえ", k: "返", type: "oku", stem: "す" },
+            { q: "文の<span class='target'>主語</span>。", a: "しゅご", k: "主語", type: "write" },
+            { q: "<span class='target'>九州</span>へ行く。", a: "きゅうしゅう", k: "九州", type: "read" },
+            { q: "赤い<span class='target'>風船</span>。", a: "ふうせん", k: "風船", type: "read" },
+            { q: "家の<span class='target'>屋根</span>。", a: "やね", k: "屋根", type: "write" },
+            { q: "重い<span class='target'>荷物</span>。", a: "にもつ", k: "荷物", type: "write" },
+            { q: "家を<span class='target'>守</span>る。", a: "まも", k: "守", type: "oku", stem: "る" },
+            { q: "家を<span class='target'>留守</span>にする。", a: "るす", k: "留守", type: "read" },
+
+            // Unit 3
+            { q: "げきで<span class='target'>主役</span>になる。", a: "しゅやく", k: "主役", type: "write" },
+            { q: "<span class='target'>大豆</span>を育てる。", a: "だいず", k: "大豆", type: "write" },
+            { q: "花が<span class='target'>育</span>つ。", a: "そだ", k: "育", type: "oku", stem: "つ" },
+            { q: "<span class='target'>消化</span>のよい食べ物。", a: "しょうか", k: "消化", type: "write" },
+            { q: "メモを<span class='target'>取</span>る。", a: "と", k: "取", type: "oku", stem: "る" },
+            { q: "桜のさく<span class='target'>時期</span>。", a: "じき", k: "時期", type: "write" },
+            { q: "<span class='target'>田畑</span>を耕す。", a: "たはた", k: "田畑", type: "write" },
+            { q: "仕事の<span class='target'>終</span>わり。", a: "お", k: "終", type: "oku", stem: "わり" },
+            { q: "<span class='target'>幸福</span>をいのる。", a: "こうふく", k: "幸福", type: "read" },
+            { q: "学校へ<span class='target'>急</span>ぐ。", a: "いそ", k: "急", type: "oku", stem: "ぐ" },
+            { q: "<span class='target'>役所</span>に行く。", a: "やくしょ", k: "役所", type: "write" },
+
+            // Unit 4
+            { q: "朝早く<span class='target'>起</span>きる。", a: "お", k: "起", type: "oku", stem: "きる" },
+            { q: "<span class='target'>早起</span>き。", a: "はやお", k: "早起", type: "read" },
+            { q: "<span class='target'>苦労</span>して作る。", a: "くろう", k: "苦労", type: "write" },
+            { q: "<span class='target'>苦手</span>な食べ物。", a: "にがて", k: "苦手", type: "write" },
+            { q: "電車を<span class='target'>待</span>つ。", a: "ま", k: "待", type: "oku", stem: "つ" },
+            { q: "<span class='target'>招待</span>状。", a: "しょうたい", k: "招待", type: "write" },
+            { q: "先生に<span class='target'>相談</span>する。", a: "そうだん", k: "相談", type: "write" },
+            { q: "犬は<span class='target'>鼻</span>がきく。", a: "はな", k: "鼻", type: "write" },
+            { q: "<span class='target'>耳鼻科</span>。", a: "じびか", k: "耳鼻科", type: "write" },
+            { q: "食後に<span class='target'>歯</span>をみがく。", a: "は", k: "歯", type: "write" },
+            { q: "<span class='target'>歯科</span>医。", a: "しか", k: "歯科", type: "write" },
+            { q: "広場の<span class='target'>中央</span>。", a: "ちゅうおう", k: "中央", type: "write" },
+            { q: "<span class='target'>二階</span>のへや。", a: "にかい", k: "二階", type: "write" },
+            { q: "<span class='target'>階段</span>を上る。", a: "かいだん", k: "階段", type: "write" },
+            { q: "<span class='target'>委員</span>会。", a: "いいん", k: "委員", type: "write" },
+            { q: "<span class='target'>学級</span>新聞。", a: "がっきゅう", k: "学級", type: "write" },
+
+            // Unit 5
+            { q: "<span class='target'>昭和</span>生まれ。", a: "しょうわ", k: "昭和", type: "read" },
+            { q: "<span class='target'>駅</span>のホーム。", a: "えき", k: "駅", type: "write" },
+            { q: "勉強を<span class='target'>教</span>わる。", a: "おそ", k: "教", type: "oku", stem: "わる" },
+            { q: "りんごの<span class='target'>皮</span>。", a: "かわ", k: "皮", type: "write" },
+            { q: "<span class='target'>皿</span>を洗う。", a: "さら", k: "皿", type: "write" },
+            { q: "<span class='target'>短歌</span>。", a: "たんか", k: "短歌", type: "read" },
+            { q: "<span class='target'>秋風</span>がふく。", a: "あきかぜ", k: "秋風", type: "read" },
+            { q: "大きく<span class='target'>息</span>をする。", a: "いき", k: "息", type: "write" },
+            { q: "<span class='target'>美</span>しい花。", a: "うつく", k: "美", type: "oku", stem: "しい" },
+            { q: "石に<span class='target'>転</span>ぶ。", a: "ころ", k: "転", type: "oku", stem: "ぶ" },
+            { q: "自転車に<span class='target'>乗</span>る。", a: "の", k: "乗", type: "oku", stem: "る" },
+
+            // Unit 13-17 Mix
+            { q: "<span class='target'>鉄板</span>で焼く。", a: "てっぱん", k: "鉄板", type: "read" },
+            { q: "<span class='target'>電柱</span>。", a: "でんちゅう", k: "電柱", type: "write" },
+            { q: "<span class='target'>薬局</span>。", a: "やっきょく", k: "薬局", type: "write" },
+            { q: "<span class='target'>空港</span>。", a: "くうこう", k: "空港", type: "write" },
+            { q: "<span class='target'>草笛</span>。", a: "くさぶえ", k: "草笛", type: "read" },
+            { q: "<span class='target'>新雪</span>。", a: "しんせつ", k: "新雪", type: "read" },
+            { q: "<span class='target'>葉書</span>。", a: "はがき", k: "葉書", type: "write" },
+            { q: "<span class='target'>悪者</span>。", a: "わるもの", k: "悪者", type: "write" },
+            { q: "<span class='target'>勝負</span>する。", a: "しょうぶ", k: "勝負", type: "write" },
+            { q: "校内<span class='target'>放送</span>。", a: "ほうそう", k: "放送", type: "write" },
+            { q: "国語の<span class='target'>勉強</span>。", a: "べんきょう", k: "勉強", type: "write" },
+            { q: "<span class='target'>電波</span>。", a: "でんぱ", k: "電波", type: "write" },
+            { q: "文字を<span class='target'>入力</span>。", a: "にゅうりょく", k: "入力", type: "write" },
+            { q: "<span class='target'>広大</span>な土地。", a: "こうだい", k: "広大", type: "write" },
+            { q: "品物を<span class='target'>売買</span>する。", a: "ばいばい", k: "売買", type: "read" },
+            { q: "苗を<span class='target'>植</span>える。", a: "う", k: "植", type: "oku", stem: "える" },
+            { q: "ここから<span class='target'>去</span>る。", a: "さ", k: "去", type: "oku", stem: "る" },
+            { q: "大切な<span class='target'>客</span>。", a: "きゃく", k: "客", type: "write" },
+            { q: "方針が<span class='target'>定</span>まる。", a: "さだ", k: "定", type: "oku", stem: "まる" },
+            { q: "ねだんが<span class='target'>安</span>い。", a: "やす", k: "安", type: "oku", stem: "い" },
+            { q: "<span class='target'>地下鉄</span>。", a: "ちかてつ", k: "地下鉄", type: "write" },
+            { q: "<span class='target'>坂道</span>。", a: "さかみち", k: "坂道", type: "write" },
+            { q: "<span class='target'>方向</span>。", a: "ほうこう", k: "方向", type: "write" },
+            { q: "ごみを<span class='target'>拾</span>う。", a: "ひろ", k: "拾", type: "oku", stem: "う" },
+            { q: "<span class='target'>緑茶</span>。", a: "りょくちゃ", k: "緑茶", type: "write" },
+            { q: "<span class='target'>陽気</span>な人。", a: "ようき", k: "陽気", type: "read" },
+            { q: "<span class='target'>集合</span>する。", a: "しゅうごう", k: "集合", type: "write" },
+            { q: "<span class='target'>整理</span>する。", a: "せいり", k: "整理", type: "write" },
+            { q: "<span class='target'>東京</span>。", a: "とうきょう", k: "東京", type: "write" },
+            { q: "<span class='target'>詩</span>を読む。", a: "し", k: "詩", type: "read" },
+            { q: "山に<span class='target'>登</span>る。", a: "のぼ", k: "登", type: "oku", stem: "る" },
+            { q: "<span class='target'>旅行</span>。", a: "りょこう", k: "旅行", type: "write" },
+            { q: "<span class='target'>年始</span>。", a: "ねんし", k: "年始", type: "write" },
+            { q: "<span class='target'>重力</span>。", a: "じゅうりょく", k: "重力", type: "write" },
+            { q: "<span class='target'>王様</span>。", a: "おうさま", k: "王様", type: "write" },
+            { q: "<span class='target'>未来</span>。", a: "みらい", k: "未来", type: "write" },
+            { q: "<span class='target'>気温</span>。", a: "きおん", k: "気温", type: "write" },
+            { q: "算数の<span class='target'>問題</span>。", a: "もんだい", k: "問題", type: "write" },
+            { q: "<span class='target'>文章</span>。", a: "ぶんしょう", k: "文章", type: "write" },
+            { q: "<span class='target'>洋服</span>。", a: "ようふく", k: "洋服", type: "write" },
+            { q: "<span class='target'>住所</span>。", a: "じゅうしょ", k: "住所", type: "write" },
+            { q: "<span class='target'>平</span>らな道。", a: "たい", k: "平", type: "oku", stem: "ら" },
+            { q: "<span class='target'>西</span>の空。", a: "にし", k: "西", type: "write" },
+            { q: "<span class='target'>負担</span>。", a: "ふたん", k: "負担", type: "write" },
+            { q: "<span class='target'>関係</span>。", a: "かんけい", k: "関係", type: "write" },
+            { q: "<span class='target'>全員</span>。", a: "ぜんいん", k: "全員", type: "write" },
+            { q: "<span class='target'>文化祭</span>。", a: "ぶんかさい", k: "文化祭", type: "write" },
+            { q: "<span class='target'>農業</span>。", a: "のうぎょう", k: "農業", type: "write" },
+            { q: "<span class='target'>黒板</span>。", a: "こくばん", k: "黒板", type: "write" },
+            { q: "<span class='target'>油絵</span>。", a: "あぶらえ", k: "油絵", type: "read" },
+            { q: "<span class='target'>港</span>に着く。", a: "みなと", k: "港", type: "write" },
+            { q: "車に<span class='target'>注意</span>する。", a: "ちゅうい", k: "注意", type: "write" },
+            { q: "案内<span class='target'>係</span>。", a: "がかり", k: "係", type: "read" },
+            { q: "試合に<span class='target'>勝</span>つ。", a: "か", k: "勝", type: "oku", stem: "つ" },
+            { q: "<span class='target'>注</span>文。", a: "ちゅう", k: "注", type: "write" },
+            { q: "<span class='target'>雪</span>がふる。", a: "ゆき", k: "雪", type: "write" },
+            { q: "白い<span class='target'>雲</span>。", a: "くも", k: "雲", type: "write" },
+            { q: "試合に<span class='target'>負</span>ける。", a: "ま", k: "負", type: "oku", stem: "ける" },
+            { q: "プールで<span class='target'>泳</span>ぐ。", a: "およ", k: "泳", type: "oku", stem: "ぐ" },
+            { q: "畑の<span class='target'>土</span>。", a: "つち", k: "土", type: "write" },
+            { q: "<span class='target'>筆</span>で字を書く。", a: "ふで", k: "筆", type: "write" },
+            { q: "<span class='target'>部分</span>。", a: "ぶぶん", k: "部分", type: "write" },
+            { q: "<span class='target'>板</span>を運ぶ。", a: "いた", k: "板", type: "write" },
+            { q: "<span class='target'>柱</span>時計。", a: "はしら", k: "柱", type: "write" },
+            { q: "食用の<span class='target'>油</span>。", a: "あぶら", k: "油", type: "write" },
+
+            // Grade 2 Review
+            { q: "<span class='target'>毛糸</span>。", a: "けいと", k: "毛糸", type: "write" },
+            { q: "<span class='target'>池</span>。", a: "いけ", k: "池", type: "write" },
+            { q: "<span class='target'>体</span>をほぐす。", a: "からだ", k: "体", type: "write" },
+            { q: "家の<span class='target'>電話</span>。", a: "でんわ", k: "電話", type: "write" },
+            { q: "<span class='target'>親切</span>。", a: "しんせつ", k: "親切", type: "write" },
+            { q: "<span class='target'>町内</span>。", a: "ちょうない", k: "町内", type: "write" },
+            { q: "意見が<span class='target'>合</span>う。", a: "あ", k: "合", type: "oku", stem: "う" },
+            { q: "駅の<span class='target'>売店</span>。", a: "ばいてん", k: "売店", type: "write" },
+            { q: "<span class='target'>星</span>が見える。", a: "ほし", k: "星", type: "write" },
+            { q: "<span class='target'>毎日</span>。", a: "まいにち", k: "毎日", type: "write" },
+            { q: "朝ごはんを<span class='target'>食</span>べる。", a: "た", k: "食", type: "oku", stem: "べる" },
+            { q: "<span class='target'>映画</span>。", a: "えいが", k: "映画", type: "write" },
+            { q: "<span class='target'>午後</span>。", a: "ごご", k: "午後", type: "write" },
+            { q: "<span class='target'>番組</span>。", a: "ばんぐみ", k: "番組", type: "write" },
+            { q: "<span class='target'>教室</span>。", a: "きょうしつ", k: "教室", type: "write" },
+            { q: "<span class='target'>少</span>し。", a: "すこ", k: "少", type: "oku", stem: "し" },
+            { q: "<span class='target'>遠</span>い国。", a: "とお", k: "遠", type: "oku", stem: "い" },
+            { q: "<span class='target'>心</span>にのこる。", a: "こころ", k: "心", type: "write" }
+        ];
+
+        function shuffle(array) {
+            let arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function shuffleAndRender() {
+            const reads = shuffle(rawData.filter(d => d.type === 'read'));
+            const writes = shuffle(rawData.filter(d => d.type === 'write'));
+            const okus = shuffle(rawData.filter(d => d.type === 'oku'));
+
+            // 10 Read, 30 Write, 10 Okurigana
+            const selectedReads = reads.slice(0, 10);
+            let selectedWrites = writes.slice(0, 30);
+            const selectedOkus = okus.slice(0, 10);
+
+            // 足りない場合は書き問題から補充などの処理
+            if (selectedWrites.length < 30) {
+                const extra = shuffle(rawData.filter(d => d.type === 'read')).slice(0, 30 - selectedWrites.length);
+                extra.forEach(e => selectedWrites.push({ ...e, type: 'write' }));
+            }
+
+            // --- Column 1: Reading (10) + Write (2-3) ---
+            // Header Text for Sections
+            const headerRead = "一、　次の ＿線 の漢字の読みを書きましょう。";
+            const headerWrite = "二、　次の（　）のひらがなを漢字になおしましょう。";
+            const headerOku = "三、　次の（　）のカタカナを漢字になおして、送り仮名も書きましょう。";
+
+            // Distribute to columns (Total 50 questions)
+            // Col 1: Q1-13 (10 Read + 3 Write)
+            // Col 2: Q14-26 (13 Write)
+            // Col 3: Q27-39 (13 Write)
+            // Col 4: Q40-50 (1 Write + 10 Oku) -> slightly unbalanced?
+            // Let's adjust evenly: 12, 13, 13, 12
+            // Col 1: Q1-12 (10 Read + 2 Write)
+            // Col 2: Q13-25 (13 Write)
+            // Col 3: Q26-38 (13 Write)
+            // Col 4: Q39-50 (2 Write + 10 Oku)
+
+            const col1Qs = [...selectedReads, ...selectedWrites.slice(0, 2)];
+            const col2Qs = selectedWrites.slice(2, 15);
+            const col3Qs = selectedWrites.slice(15, 28);
+            const col4Qs = [...selectedWrites.slice(28, 30), ...selectedOkus];
+
+            renderColumn('col1', col1Qs, 1, headerRead, headerWrite, 10);
+            renderColumn('col2', col2Qs, 13, null, null, 0);
+            renderColumn('col3', col3Qs, 26, null, null, 0);
+            renderColumn('col4', col4Qs, 39, null, headerOku, 2);
+            // Header Logic: 
+            // Col1 starts with Read. At index 10 (Q11) switches to Write.
+            // Col4 switches to Oku at index 2 (Q41).
+
+            // Render Answers
+            renderAnswerColumn('ansCol1', col1Qs, 1);
+            renderAnswerColumn('ansCol2', col2Qs, 13);
+            renderAnswerColumn('ansCol3', col3Qs, 26);
+            renderAnswerColumn('ansCol4', col4Qs, 39);
+        }
+
+        function renderColumn(colId, questions, startNum, header1, header2, switchIndex) {
+            const container = document.getElementById(colId);
+            container.innerHTML = '';
+
+            if (header1) {
+                const h = document.createElement('div');
+                h.className = 'section-header';
+                h.innerText = header1;
+                container.appendChild(h);
+            }
+
+            questions.forEach((q, i) => {
+                // Header Switch Logic
+                if (header2 && i === switchIndex) {
+                    const h = document.createElement('div');
+                    h.className = 'section-header';
+                    h.innerText = header2;
+                    container.appendChild(h);
+                }
+
+                const row = document.createElement('div');
+                row.className = 'question-row';
+
+                const num = document.createElement('div');
+                num.className = 'q-num' + (q.type === 'read' ? ' reading' : '');
+                num.innerText = startNum + i;
+
+                const text = document.createElement('div');
+                text.className = 'q-text';
+
+                if (q.type === 'read') {
+                    // 読み問題：漢字を太字、後ろに括弧
+                    text.innerHTML = q.q + `<div class="read-box"></div>`;
+                } else if (q.type === 'write') {
+                    // 書き問題：ターゲットをひらがなに変換して（）で囲む
+                    const qStr = q.q.replace(/<span class='target'>(.*?)<\/span>/g, `（ ${q.a} ）`);
+                    text.innerHTML = qStr;
+
+                    // 解答文字数分ボックスを作成
+                    const boxContainer = document.createElement('div');
+                    boxContainer.className = 'ans-box-container';
+
+                    // q.k (漢字の正解) の文字数分ループ
+                    for (let k = 0; k < q.k.length; k++) {
+                        const box = document.createElement('div');
+                        box.className = 'ans-box';
+                        boxContainer.appendChild(box);
+                    }
+
+                    row.appendChild(num);
+                    row.appendChild(text);
+                    row.appendChild(boxContainer);
+                    container.appendChild(row);
+                    return;
+                } else if (q.type === 'oku') {
+                    // 送り仮名：問題文の送り仮名部分も隠す
+                    // 例： 外が<span class='target'>暗</span>い。 -> 外が（ くらい ）。
+                    // 正規表現で、spanタグとその直後のstemをひとかたまりとして置換する
+                    const stemEscaped = q.stem.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                    const regex = new RegExp(`<span class='target'>(.*?)<\/span>${stemEscaped}`);
+                    const qStr = q.q.replace(regex, `（ ${q.a}${q.stem} ）`);
+                    text.innerHTML = qStr;
+
+                    const wrapper = document.createElement('div');
+                    wrapper.className = 'oku-wrapper';
+
+                    const kBox = document.createElement('div');
+                    kBox.className = 'oku-kanji';
+
+                    const kanaBox = document.createElement('div');
+                    kanaBox.className = 'oku-kana';
+
+                    wrapper.appendChild(kBox);
+                    wrapper.appendChild(kanaBox);
+
+                    row.appendChild(num);
+                    row.appendChild(text);
+                    row.appendChild(wrapper);
+                    container.appendChild(row);
+                    return;
+                }
+
+                // Default append for read
+                row.appendChild(num);
+                row.appendChild(text);
+                container.appendChild(row);
+            });
+        }
+
+        function renderAnswerColumn(colId, questions, startNum) {
+            const container = document.getElementById(colId);
+            container.innerHTML = '';
+
+            questions.forEach((q, i) => {
+                const row = document.createElement('div');
+                row.className = 'question-row';
+
+                const label = document.createElement('span');
+                label.className = 'ans-label';
+                label.innerText = (startNum + i) + '.';
+
+                if (q.type === 'read') {
+                    const box = document.createElement('div');
+                    box.className = 'read-box';
+                    box.innerText = q.a;
+                    box.style.border = 'none';
+                    box.style.textAlign = 'left';
+                    row.appendChild(label);
+                    row.appendChild(box);
+
+                } else if (q.type === 'write') {
+                    // 解答も分割してボックスに入れる
+                    const boxContainer = document.createElement('div');
+                    boxContainer.className = 'ans-box-container';
+
+                    for (let k = 0; k < q.k.length; k++) {
+                        const box = document.createElement('div');
+                        box.className = 'ans-box';
+                        box.innerText = q.k[k]; // 1文字ずつ入れる
+                        boxContainer.appendChild(box);
+                    }
+                    row.appendChild(label);
+                    row.appendChild(boxContainer);
+
+                } else if (q.type === 'oku') {
+                    const wrapper = document.createElement('div');
+                    wrapper.className = 'oku-wrapper';
+
+                    const kBox = document.createElement('div');
+                    kBox.className = 'oku-kanji';
+                    kBox.innerText = q.k;
+
+                    const kanaBox = document.createElement('div');
+                    kanaBox.className = 'oku-kana';
+                    kanaBox.innerText = q.stem;
+
+                    wrapper.appendChild(kBox);
+                    wrapper.appendChild(kanaBox);
+
+                    row.appendChild(label);
+                    row.appendChild(wrapper);
+                }
+
+                // 補助情報（読み方など）
+                if (q.type !== 'read') {
+                    const hint = document.createElement('span');
+                    hint.style.fontSize = '9pt';
+                    hint.style.marginLeft = '10px';
+                    hint.style.color = '#7f8c8d';
+                    hint.innerText = `(${q.a})`;
+                    row.appendChild(hint);
+                }
+
+                container.appendChild(row);
+            });
+        }
+
+        // 初期化
+        window.onload = shuffleAndRender;
+    </script>
+
+</body>
+
+</html>
